@@ -2,6 +2,8 @@
 
 > Sistem Perpustakaan Digital — Fakultas Sains dan Teknologi, UIN Syarif Hidayatullah Jakarta
 
+🌐 **Live Demo:** [https://lib-nect-fst-backend.vercel.app/login](https://lib-nect-fst-backend.vercel.app/login)
+
 [![Tech Stack](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript%20%2B%20Vite-blue)](https://vitejs.dev/)
 [![Backend](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-green)](https://expressjs.com/)
 [![Database](https://img.shields.io/badge/Database-SQLite%20%2B%20Prisma-purple)](https://www.prisma.io/)
