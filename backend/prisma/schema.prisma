@@ -1,0 +1,90 @@
+// This is your Prisma schema file
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  nim          String?  @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("STUDENT") // "ADMIN" | "STUDENT"
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  loans         Loan[]
+  notifications Notification[]
+  favorites     Favorite[]
+
+  @@map("users")
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  title       String
+  author      String
+  isbn        String?  @unique
+  category    String   // JSON string array of genres/subjects
+  stock       Int      // total copies available
+  coverUrl    String   @default("") @map("cover_url")
+  publisher   String   @default("")
+  year        Int      @default(2020)
+  description String
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  loans     Loan[]
+  favorites Favorite[]
+
+  @@map("books")
+}
+
+model Loan {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  bookId      String   @map("book_id")
+  borrowDate  String   @map("borrow_date")  // YYYY-MM-DD format
+  returnDate  String   @map("return_date")  // YYYY-MM-DD format
+  quantity    Int      @default(1)
+  notes       String   @default("")
+  status      String   @default("PENDING") // "PENDING" | "APPROVED" | "REJECTED" | "RETURNED"
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@map("loans")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  type      String   // "LOAN_APPROVED" | "LOAN_REJECTED" | "REMINDER" | "ANNOUNCEMENT"
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  bookId    String   @map("book_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@map("favorites")
+}
